@@ -1,0 +1,6 @@
+create type public.user_role as enum ('employer', 'worker');
+create type public.vacancy_status as enum ('draft','published','assigned','in_progress','completed','cancelled','dispute');
+create table public.users (id uuid primary key,email text not null unique,role public.user_role,phone text,profile_completed boolean not null default false,created_at timestamptz not null default now());
+create table public.pvz_locations (id uuid primary key default gen_random_uuid(),owner_user_id uuid not null references public.users(id) on delete cascade,marketplace text not null,address_text text not null,nearest_metro text,avg_barcodes_per_shift int,created_at timestamptz not null default now());
+create table public.vacancies (id uuid primary key default gen_random_uuid(),pvz_id uuid not null references public.pvz_locations(id) on delete cascade,employer_user_id uuid not null references public.users(id) on delete cascade,shift_date date not null,start_time time not null,end_time time not null,day_rate_amount int not null,status public.vacancy_status not null default 'draft',created_at timestamptz not null default now());
+create index vacancies_feed_idx on public.vacancies (status, shift_date, day_rate_amount desc);
